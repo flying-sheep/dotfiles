@@ -131,6 +131,9 @@
         #dock.mru-spaces = false;
         finder.AppleShowAllExtensions = true;
         finder.FXPreferredViewStyle = "clmv";
+        # Don’t reopen apps at login: they’d race org.nixos.env’s `launchctl setenv` and start with a bare PATH
+        # (`launchctl config user path` doesn’t reach GUI apps). This is the default of the logout dialog’s checkbox.
+        CustomUserPreferences."com.apple.loginwindow".TALLogoutSavesState = false;
       };
 
       # The platform the configuration will be used on.
