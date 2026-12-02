@@ -10,7 +10,7 @@
 	diffFilter = git delta --color-only
 
 [push]
-	default = simple
+	default = upstream
   autoSetupRemote = true
 [pull]
 	rebase = merges
