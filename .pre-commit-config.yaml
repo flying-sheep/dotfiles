@@ -5,7 +5,14 @@ repos:
       - id: check-yaml
       - id: end-of-file-fixer
       - id: trailing-whitespace
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v4.0.0-alpha.8
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.9
     hooks:
-      - id: prettier
+      - id: biome-format
+        groups: [format]
+  - repo: https://github.com/jolars/panache-pre-commit
+    rev: v3.20.0
+    hooks:
+      - id: panache-format
+        groups: [format]
+      - id: panache-lint
