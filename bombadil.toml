@@ -10,6 +10,10 @@ dotfiles_dir = ".config/dotfiles"
 [settings.dots]
 git = { source = "gitconfig", target = ".config/git/config" }
 vim = { source = "nvim/init.vim", target = ".config/nvim/init.vim" }
+claude-md = { source = "claude/CLAUDE.md", target = ".claude/CLAUDE.md" }
+claude-hooks = { source = "claude/hooks", target = ".claude/hooks" }
+claude-settings = { source = "claude/settings.json", target = ".claude/settings.json" }
+claude-zshenv = { source = "claude/zsh/.zshenv", target = ".zshenv" }
 
 [profiles.linux.dots]
 plasma-profile = { source = "env.sh", target = ".config/plasma-workspace/env/env.sh" }
