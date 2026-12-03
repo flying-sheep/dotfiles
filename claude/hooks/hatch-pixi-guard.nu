@@ -26,8 +26,13 @@ def main [] {
       deny 'Don’t run tests via `hatch run <env>:pytest` or `<env>:coverage run`. Use `hatch test` (select matrix environments with `-i <variable>=<value>`, using a variable from the project’s `hatch-test` matrix config; pass pytest args after `--`, add `--cover` for coverage).'
     }
     # `hatch test` eats its own flags: pytest args must come after `--`.
-    if ($cmd | str contains 'hatch test ') and not ($cmd | str contains ' -- ') and $cmd =~ ' -(p|s|k|x|q|v|n)(\s|$)' {
-      deny '`hatch test` interprets short flags itself (see `hatch test --help`, e.g. `-p` is parallel). Put pytest arguments after `--`, e.g. `hatch test -- -q -p no:randomly tests/foo.py`.'
+    # Only look at the `hatch test` command’s own words, not e.g. a piped `grep -v`.
+    for words in ($cmd | shell-segments | each { strip-env }) {
+      if ($words | first 2) != [hatch test] { continue }
+      let own = $words | skip 2 | take while {|w| $w != '--' }
+      if ($own | any {|w| $w =~ '^-(p|s|k|x|q|v|n)$' }) {
+        deny '`hatch test` interprets short flags itself (see `hatch test --help`, e.g. `-p` is parallel). Put pytest arguments after `--`, e.g. `hatch test -- -q -p no:randomly tests/foo.py`.'
+      }
     }
   }
   if $manager != null and $cmd =~ '(?m)(^|[;&|]\s*)(python3?|pytest|coverage)(\s|$)' and not ($cmd | str contains $manager) and not ($cmd | str contains '--version') {

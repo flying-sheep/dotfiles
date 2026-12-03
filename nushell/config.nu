@@ -1,5 +1,7 @@
 # Nushell Config File
 
+plugin use dns
+
 use std/config light-theme
 use std/config dark-theme
 use std/config env-conversions
