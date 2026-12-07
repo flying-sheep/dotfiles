@@ -20,6 +20,17 @@
       # $ nix-env -qaP | grep wget
       environment.systemPackages =
         [ pkgs.nushell
+          # not in nixpkgs.nushellPlugins; must match nushell’s plugin protocol version
+          (pkgs.rustPlatform.buildRustPackage rec {
+            pname = "nu_plugin_dns";
+            version = "4.0.15";
+            src = pkgs.fetchCrate { inherit pname version; hash = "sha256-imie20ZSepUSQvIPekwd1qeuTy/0XDw5X+XPVjAuqi4="; };
+            cargoHash = "sha256-P26sg7Yeh9cYjaK1bYH/e+mNBlsmad/FTrOYUpJJUFo=";
+            # nixpkgs sets AWS_LC_SYS_USE_SYSTEM=1
+            nativeBuildInputs = [ pkgs.pkg-config ];
+            buildInputs = [ pkgs.aws-lc ];
+            doCheck = false;
+          })
           pkgs.starship
           pkgs.carapace
           pkgs.fish  # for nushell completion
