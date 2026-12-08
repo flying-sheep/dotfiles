@@ -6,6 +6,11 @@ The source of truth for this file, `~/.claude/settings.json`, `~/.claude/hooks/`
 The paths above are symlinks into its rendered, untracked `.dots/` copy, which `bombadil link` overwrites: edit the files in the repo, then run `bombadil link -p macos` (or `-p linux`).
 Without `-p` it deletes the profile-specific links.
 
+## Memory
+
+Project memory (`~/.claude/projects/*/memory/`) is only for things specific to that project.
+Lessons about tooling or languages used across projects (git, GitHub, Python, hatch, the shell, …) go in this file (in the dotfiles repo, see above): almost all my work is Python or Rust on GitHub.
+
 ## Shell
 
 Don’t prefix commands with `cd <dir>;` when the shell is already in that directory.
@@ -13,13 +18,17 @@ It keeps its directory between calls, so the `cd` is just noise.
 
 ## Git branches
 
+“This PR”/“this branch” means what’s checked out *now*: ask `gh pr view` / `git branch --show-current`.
+The git status injected at session start is a stale snapshot; don’t guess from it or from `gh pr list`.
+
 Don’t commit or push: leave changes in the working tree, I commit myself.
 
-Never use `git checkout`: use `git switch` (`-c` to create) and `git restore`.
+Never run `git checkout` yourself (`gh pr checkout` etc. are fine): use `git switch` (`-c` to create) and `git restore`.
 
 A branch’s upstream must be where a `git push` should go:
 
-- Existing PR: the PR’s head branch, in whatever repo it comes from. Use `gh pr checkout <n>`.
+- Existing PR: the PR’s head branch, in whatever repo it comes from.
+  Use `gh pr checkout <n>`.
 - New work: no upstream (the push then creates a new branch on the default remote).
   Never `main`, a release/backport branch, or anything else that already exists.
   Careful: branching off a remote-tracking ref (`git switch -c <name> origin/main`) silently makes it the upstream, and with `push.default=upstream` a `git push` then lands on `main`.
