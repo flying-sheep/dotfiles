@@ -25,13 +25,17 @@ export def main [
         | where { |status| $status.state in ["error", "failure"] }
       )
       let failed = [...($failed_checks | get name) ...($failed_statuses | get context)]
-      # allow one manifest + its lockfile (e.g. package.json + pnpm-lock.yaml)
-      let only_lockfile_extra = $pr.changed_files == 2 and (
-        gh api $"($pr.url)/files" | from json | get filename | path basename
-        | where $it =~ '(\.lockb?|-lock\.(json|ya?ml)|^go\.sum|^pylock(\.[^.]+)?\.toml)$' | length
-      ) == 1
+      let files = if $pr.changed_files > 1 { gh api --paginate $"($pr.url)/files" -q '.[].filename' | lines } else { [] }
+      # allow one manifest + its lockfile (e.g. package.json + pnpm-lock.yaml), or any number of GitHub Actions files
+      let files_ok = $pr.changed_files == 1 or ($files | is-not-empty) and (
+        ($files | all { |f| $f =~ '^\.github/(workflows|actions)/' })
+        or $pr.changed_files == 2 and (
+          $files | path basename
+          | where $it =~ '(\.lockb?|-lock\.(json|ya?ml)|^go\.sum|^pylock(\.[^.]+)?\.toml)$' | length
+        ) == 1
+      )
       # mergeable = null means GitHub is still computing it, so try anyway
-      if not ($pr.changed_files == 1 or $only_lockfile_extra) or $pr.mergeable == false {
+      if not $files_ok or $pr.mergeable == false {
         return { pr: $desc, note: $"Skipped: mergeable = ($pr.mergeable), # changed files = ($pr.changed_files)" }
       } else if not ($failed | is-empty) {
         return { pr: $desc, note: $"Skipped: failing checks/statuses: ($failed)" }
