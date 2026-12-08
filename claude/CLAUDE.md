@@ -17,14 +17,13 @@ Don’t commit or push: leave changes in the working tree, I commit myself.
 
 Never use `git checkout`: use `git switch` (`-c` to create) and `git restore`.
 
-Never create a branch that tracks an existing remote branch (e.g. `origin/main`): a later `git push` would land commits directly on e.g. a release branch instead of opening a PR.
-A new branch must either have no upstream or track a fresh upstream branch of the same name.
+A branch’s upstream must be where a `git push` should go:
 
-- Prefer the **local** branch as start point: `git switch -c backport-foo-on-1.12.x 1.12.x`.
-  If it is behind, fast-forward it first (`git fetch origin 1.12.x:1.12.x`).
-- Starting from a remote ref: `git switch --no-track -c <name> origin/main` (never without `--no-track`).
-- Give it its own upstream only via `git push -u origin <name>`.
-  Before pushing a new branch, `git rev-parse --abbrev-ref <branch>@{upstream}` should say “no upstream configured”.
+- Existing PR: the PR’s head branch, in whatever repo it comes from. Use `gh pr checkout <n>`.
+- New work: no upstream (the push then creates a new branch on the default remote).
+  Never `main`, a release/backport branch, or anything else that already exists.
+  Careful: branching off a remote-tracking ref (`git switch -c <name> origin/main`) silently makes it the upstream, and with `push.default=upstream` a `git push` then lands on `main`.
+  Branch off the local branch (`git switch -c <name> main`) or pass `--no-track`.
 
 ## Python projects
 
