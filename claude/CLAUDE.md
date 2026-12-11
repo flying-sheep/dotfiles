@@ -66,6 +66,8 @@ Running Python:
 - **In-project code** (scripts that import the project, quick checks against it): the active env (`$VIRTUAL_ENV/bin/python`) or the project’s runner (`hatch run …`, `pixi run …`, …).
 - **Isolated reproducers** (a library or snippet independent of the project): `uv run --no-project --with <deps> …`.
 - Never plain `uv run` in a project directory: it creates a stray `.venv/`.
+- **GPU (cupy)**: the Linux machine has an AMD GPU (Radeon RX 6800, ROCm), no NVIDIA card, so the `cupy-cuda*` wheels fail there.
+  Install cupy’s ROCm wheel into the project’s env instead: `uv pip install --python "$(hatch env find <env>)/bin/python" cupy-rocm-7-0`.
 
 ## Writing tests
 
