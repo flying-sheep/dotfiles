@@ -16,6 +16,8 @@ export def main [
         gh api $"repos/($pr.head.repo.full_name)/commits/($pr.head.sha)/check-runs"
         | from json
         | get check_runs
+        # superseded runs (e.g. cancelled by a concurrency group) stay listed; only the newest per name counts
+        | sort-by id --reverse | uniq-by name
         | where { |run| $run.conclusion in ["failure", "cancelled", "timed_out", "action_required", null] }
       )
       let failed_statuses = (
